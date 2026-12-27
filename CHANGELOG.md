@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-28
+
 ### Changed
 - Live Viewers shows the real number of visitors on the product page instead of a generated one. "Minimum viewer count" is now the number of viewers needed before the widget shows; "maximum viewer count" is gone
 - Recent Purchases and the Sales Counter only use paid orders of the current channel
