@@ -141,13 +141,13 @@ final class SocialProofWidgetType extends AbstractResourceType
                     'label' => 'social_proof.form.link_url', 'mapped' => false, 'required' => false,
                     'data' => $settings['link_url'] ?? '',
                     'constraints' => [
-                        new Assert\AtLeastOneOf([
-                            'constraints' => [
-                                new Assert\Url(['protocols' => ['http', 'https']]),
-                                new Assert\Regex(['pattern' => '#^/[^/]#', 'message' => 'Relative URL must start with / followed by a path segment']),
+                        new Assert\AtLeastOneOf(
+                            constraints: [
+                                new Assert\Url(protocols: ['http', 'https']),
+                                new Assert\Regex(pattern: '#^/[^/]#', message: 'Relative URL must start with / followed by a path segment'),
                             ],
-                            'message' => 'URL must be a valid http/https URL or a relative path starting with /',
-                        ]),
+                            message: 'URL must be a valid http/https URL or a relative path starting with /',
+                        ),
                     ],
                     'attr' => ['data-widget-type' => 'custom_message'],
                 ])
