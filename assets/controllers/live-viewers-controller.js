@@ -21,6 +21,8 @@ export default class extends Controller {
             const response = await fetch(this.urlValue);
             if (!response.ok) return;
             const data = await response.json();
+            // Hidden until enough real viewers are on the page
+            this.element.style.display = data.count > 0 ? 'flex' : 'none';
             if (this.hasCountTarget) {
                 this.countTarget.style.transition = 'opacity 0.3s';
                 this.countTarget.style.opacity = '0.4';

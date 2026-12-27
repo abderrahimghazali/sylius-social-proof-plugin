@@ -29,10 +29,10 @@
 ## Features
 
 ### Live Viewers
-Displays "X people are viewing this right now" on product pages. Uses a seeded pseudo-random count within a configurable range, refreshed via lightweight polling.
+Displays "X people are viewing this right now" on product pages. The count is real: each open product page polls the shop, and visitors seen within the last two polls are counted (no cookie, a short-lived hash of address and browser). The widget stays hidden below a configurable minimum.
 
 ### Recent Purchases
-Shows "Jean from Paris just bought this" notifications with clickable product links. Queries real Sylius order data with buyer first name and city from billing address. Shows once per session to avoid spam.
+Shows "J. from Paris just bought this" notifications with clickable product links. Uses paid orders of the current channel, with the buyer's first initial and the city from the billing address. Shows once per session to avoid spam.
 
 ### Sales Counter
 Displays "47 sold in the last 24h" on product pages with an animated count-up effect. Configurable lookback period and minimum threshold.
@@ -108,7 +108,6 @@ This creates the default widgets (all disabled). Enable them from the admin pane
 {
     "@abderrahimghazali/sylius-social-proof-plugin": {
         "live-viewers": { "enabled": true, "fetch": "eager" },
-        "purchase-toast": { "enabled": true, "fetch": "eager" },
         "sales-counter": { "enabled": true, "fetch": "lazy" },
         "low-stock": { "enabled": true, "fetch": "lazy" }
     }
@@ -136,7 +135,7 @@ Each widget can be independently:
 
 | Widget | Settings |
 |--------|----------|
-| Live Viewers | Min count, max count, refresh interval, position |
+| Live Viewers | Minimum viewers before showing, refresh interval, position |
 | Recent Purchases | Max notifications, display interval, show city, lookback period, position |
 | Sales Counter | Lookback period (hours), minimum threshold, position |
 | Low Stock | Stock threshold, show exact count, position |
@@ -160,7 +159,7 @@ SyliusSocialProofPlugin/
 │   │   ├── WidgetType.php                  # 5 widget types
 │   │   └── DisplayPosition.php             # 4 corner positions
 │   ├── Service/
-│   │   ├── LiveViewerCounter.php           # Seeded pseudo-random count
+│   │   ├── LiveViewerCounter.php           # Counts visitors currently on a product page
 │   │   ├── RecentPurchaseProvider.php      # Queries Sylius orders, cached 5min
 │   │   ├── SalesCounterProvider.php        # SUM(quantity) query, cached 10min
 │   │   └── LowStockChecker.php            # Reads variant onHand - onHold

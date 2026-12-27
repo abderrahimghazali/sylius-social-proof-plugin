@@ -17,8 +17,7 @@ social_proof:
     form:
         name: Nom du widget
         code: Code
-        min_count: Nombre minimum de visiteurs
-        max_count: Nombre maximum de visiteurs
+        min_count: Afficher à partir de ce nombre de visiteurs
         refresh_interval: Intervalle de rafraîchissement (secondes)
         display_position: Position
         max_toasts: Nombre maximum de notifications

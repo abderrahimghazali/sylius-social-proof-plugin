@@ -17,6 +17,8 @@ class SocialProofWidgetRepository extends EntityRepository implements SocialProo
             ->andWhere('w.type = :type')
             ->setParameter('enabled', true)
             ->setParameter('type', $type->value)
+            ->orderBy('w.priority', 'DESC')
+            ->addOrderBy('w.id', 'ASC')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -29,6 +31,7 @@ class SocialProofWidgetRepository extends EntityRepository implements SocialProo
             ->andWhere('w.enabled = :enabled')
             ->setParameter('enabled', true)
             ->orderBy('w.priority', 'DESC')
+            ->addOrderBy('w.id', 'ASC')
             ->getQuery()
             ->getResult();
     }

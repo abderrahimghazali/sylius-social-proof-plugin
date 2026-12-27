@@ -24,6 +24,7 @@ services:
     Abderrahim\SyliusSocialProofPlugin\Service\LiveViewerCounter:
         arguments:
             $widgetRepository: '@Abderrahim\SyliusSocialProofPlugin\Repository\SocialProofWidgetRepositoryInterface'
+            $cache: '@cache.app'
 
     Abderrahim\SyliusSocialProofPlugin\Service\RecentPurchaseProvider:
         arguments:
@@ -52,11 +53,6 @@ services:
     # --- Admin ---
 
     Abderrahim\SyliusSocialProofPlugin\EventListener\AdminMenuListener: ~
-
-    Abderrahim\SyliusSocialProofPlugin\EventListener\OrderCompleteCacheInvalidator:
-        arguments:
-            $cache: '@cache.app'
-            $widgetRepository: '@Abderrahim\SyliusSocialProofPlugin\Repository\SocialProofWidgetRepositoryInterface'
 
     Abderrahim\SyliusSocialProofPlugin\Controller\Admin\SocialProofWidgetController:
         public: true

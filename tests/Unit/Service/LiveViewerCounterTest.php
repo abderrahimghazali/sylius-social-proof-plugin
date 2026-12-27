@@ -10,6 +10,7 @@ use Abderrahim\SyliusSocialProofPlugin\Repository\SocialProofWidgetRepositoryInt
 use Abderrahim\SyliusSocialProofPlugin\Service\LiveViewerCounter;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 final class LiveViewerCounterTest extends TestCase
 {
@@ -19,7 +20,7 @@ final class LiveViewerCounterTest extends TestCase
     protected function setUp(): void
     {
         $this->widgetRepository = $this->createMock(SocialProofWidgetRepositoryInterface::class);
-        $this->counter = new LiveViewerCounter($this->widgetRepository);
+        $this->counter = new LiveViewerCounter($this->widgetRepository, new ArrayAdapter());
     }
 
     public function testReturnsZeroWhenWidgetDisabled(): void
@@ -29,55 +30,45 @@ final class LiveViewerCounterTest extends TestCase
             ->with(WidgetType::LiveViewers)
             ->willReturn(null);
 
-        self::assertSame(0, $this->counter->getCount(1));
+        self::assertSame(0, $this->counter->getCount(1, 'visitor-a'));
     }
 
-    public function testReturnsCountWithinConfiguredRange(): void
+    public function testCountsDistinctVisitorsPerProduct(): void
+    {
+        $this->enableWidget(['min_count' => 1]);
+
+        self::assertSame(1, $this->counter->getCount(42, 'visitor-a'));
+        self::assertSame(1, $this->counter->getCount(42, 'visitor-a'));
+        self::assertSame(2, $this->counter->getCount(42, 'visitor-b'));
+        self::assertSame(1, $this->counter->getCount(7, 'visitor-a'));
+    }
+
+    public function testReadingTheCountDoesNotAddAViewer(): void
+    {
+        $this->enableWidget(['min_count' => 1]);
+
+        $this->counter->getCount(42, 'visitor-a');
+
+        self::assertSame(1, $this->counter->getCount(42));
+        self::assertSame(1, $this->counter->getCount(42));
+    }
+
+    public function testStaysHiddenBelowTheMinimum(): void
+    {
+        $this->enableWidget(['min_count' => 3]);
+
+        self::assertSame(0, $this->counter->getCount(42, 'visitor-a'));
+        self::assertSame(0, $this->counter->getCount(42, 'visitor-b'));
+        self::assertSame(3, $this->counter->getCount(42, 'visitor-c'));
+    }
+
+    /** @param array<string, mixed> $settings */
+    private function enableWidget(array $settings): void
     {
         $widget = new SocialProofWidget();
         $widget->setType(WidgetType::LiveViewers);
-        $widget->setSettings(['min_count' => 10, 'max_count' => 20, 'refresh_interval' => 30]);
+        $widget->setSettings($settings);
 
-        $this->widgetRepository
-            ->method('findEnabledByType')
-            ->willReturn($widget);
-
-        $count = $this->counter->getCount(42);
-
-        self::assertGreaterThanOrEqual(10, $count);
-        self::assertLessThanOrEqual(20, $count);
-    }
-
-    public function testReturnsSameCountForSameProductWithinInterval(): void
-    {
-        $widget = new SocialProofWidget();
-        $widget->setType(WidgetType::LiveViewers);
-        $widget->setSettings(['min_count' => 5, 'max_count' => 50, 'refresh_interval' => 60]);
-
-        $this->widgetRepository
-            ->method('findEnabledByType')
-            ->willReturn($widget);
-
-        $count1 = $this->counter->getCount(100);
-        $count2 = $this->counter->getCount(100);
-
-        self::assertSame($count1, $count2);
-    }
-
-    public function testReturnsDifferentCountForDifferentProducts(): void
-    {
-        $widget = new SocialProofWidget();
-        $widget->setType(WidgetType::LiveViewers);
-        $widget->setSettings(['min_count' => 1, 'max_count' => 1000, 'refresh_interval' => 30]);
-
-        $this->widgetRepository
-            ->method('findEnabledByType')
-            ->willReturn($widget);
-
-        $count1 = $this->counter->getCount(1);
-        $count2 = $this->counter->getCount(999);
-
-        // Extremely unlikely to be equal with range 1-1000
-        self::assertNotSame($count1, $count2);
+        $this->widgetRepository->method('findEnabledByType')->willReturn($widget);
     }
 }

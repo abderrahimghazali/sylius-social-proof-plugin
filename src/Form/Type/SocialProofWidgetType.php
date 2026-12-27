@@ -60,19 +60,14 @@ final class SocialProofWidgetType extends AbstractResourceType
             $form
                 ->add('min_count', IntegerType::class, [
                     'label' => 'social_proof.form.min_count', 'mapped' => false, 'required' => false,
-                    'data' => $settings['min_count'] ?? 5,
-                    'constraints' => [new Assert\PositiveOrZero()],
-                    'attr' => ['data-widget-type' => 'live_viewers'],
-                ])
-                ->add('max_count', IntegerType::class, [
-                    'label' => 'social_proof.form.max_count', 'mapped' => false, 'required' => false,
-                    'data' => $settings['max_count'] ?? 30,
-                    'constraints' => [new Assert\PositiveOrZero()],
+                    'data' => $settings['min_count'] ?? 2,
+                    'constraints' => [new Assert\Positive()],
                     'attr' => ['data-widget-type' => 'live_viewers'],
                 ])
                 ->add('refresh_interval', IntegerType::class, [
                     'label' => 'social_proof.form.refresh_interval', 'mapped' => false, 'required' => false,
                     'data' => $settings['refresh_interval'] ?? 30,
+                    'constraints' => [new Assert\Range(min: 5, max: 3600)],
                     'attr' => ['data-widget-type' => 'live_viewers'],
                 ])
             ;
@@ -187,7 +182,7 @@ final class SocialProofWidgetType extends AbstractResourceType
             }
 
             $typeFieldMap = [
-                WidgetType::LiveViewers->value => ['min_count', 'max_count', 'refresh_interval'],
+                WidgetType::LiveViewers->value => ['min_count', 'refresh_interval'],
                 WidgetType::RecentPurchases->value => ['max_toasts', 'display_interval', 'show_city', 'rp_lookback_hours'],
                 WidgetType::SalesCounter->value => ['sc_lookback_hours', 'min_threshold'],
                 WidgetType::LowStock->value => ['threshold', 'show_exact_count'],

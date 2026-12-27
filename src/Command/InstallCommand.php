@@ -24,7 +24,7 @@ final class InstallCommand extends Command
     private const DEFAULTS = [
         'live_viewers' => [
             'name' => 'Live Viewers',
-            'settings' => ['min_count' => 5, 'max_count' => 30, 'refresh_interval' => 30],
+            'settings' => ['min_count' => 2, 'refresh_interval' => 30],
         ],
         'recent_purchases' => [
             'name' => 'Recent Purchases',

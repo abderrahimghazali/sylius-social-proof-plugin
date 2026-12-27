@@ -36,7 +36,8 @@ final class SocialProofRuntime implements RuntimeExtensionInterface
         $allEnabled = $this->widgetRepository->findAllEnabled();
         $byType = [];
         foreach ($allEnabled as $w) {
-            $byType[$w->getType()->value] = $w;
+            // Highest priority wins when several widgets of one type are enabled
+            $byType[$w->getType()->value] ??= $w;
         }
 
         // Live viewers
@@ -45,7 +46,7 @@ final class SocialProofRuntime implements RuntimeExtensionInterface
             $widgets['live_viewers'] = [
                 'count' => $this->liveViewerCounter->getCount($productId),
                 'position' => $liveWidget->getSetting('display_position', 'bottom_right'),
-                'settings' => $liveWidget->getSettings(),
+                'refresh_interval' => max(5, (int) $liveWidget->getSetting('refresh_interval', 30)),
             ];
         }
 

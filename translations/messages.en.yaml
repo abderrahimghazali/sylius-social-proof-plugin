@@ -17,8 +17,7 @@ social_proof:
     form:
         name: Widget name
         code: Code
-        min_count: Minimum viewer count
-        max_count: Maximum viewer count
+        min_count: Show from this many viewers
         refresh_interval: Refresh interval (seconds)
         display_position: Position
         max_toasts: Maximum notifications to show

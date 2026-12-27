@@ -31,7 +31,8 @@ final class LowStockChecker
         $lowestStock = null;
 
         foreach ($product->getVariants() as $variant) {
-            if (!$variant instanceof ProductVariantInterface) {
+            // Untracked variants can always be ordered, whatever their stock figure says
+            if (!$variant instanceof ProductVariantInterface || !$variant->isTracked() || !$variant->isEnabled()) {
                 continue;
             }
 
